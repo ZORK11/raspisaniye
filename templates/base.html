@@ -1,11 +1,38 @@
+{% set home = url_for('index') %}
+{% set role = current_user.role.name if current_user and current_user.role else none %}
+{% set can_import = not current_user or role == 'staff' %}
+{% set can_check = not current_user or role in ['staff', 'admin'] %}
+{% set can_export = not current_user or role == 'admin' %}
 <!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>{% block title %}Проверка расписания{% endblock %}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Расписание занятий{% endblock %} — Контроль расписания</title>
+  <link rel="icon" href="{{ url_for('static', path='icons.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  {% block scripts %}{% endblock %}
 </head>
 <body>
-  <main>{% block content %}{% endblock %}</main>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <img src="{{ url_for('static', path='icons.svg') }}" width="60" height="60" alt="">
+        <strong>Контроль расписания</strong>
+      </div>
+      <nav aria-label="Меню">
+        <a href="{{ home }}#schedule" data-nav="schedule">Расписание</a>
+        {% if can_import %}<a href="{{ home }}#import" data-nav="import">Импорт CSV</a>{% endif %}
+        <a href="{{ home }}#conflicts" data-nav="conflicts"{% if conflicts is defined %} aria-current="page"{% endif %}>Конфликты</a>
+        <a href="{{ home }}#profile" data-nav="profile">Профиль</a>
+        {% if current_user and logout_url %}
+        <form method="post" action="{{ logout_url }}"><button>Выйти</button></form>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>

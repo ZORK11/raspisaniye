@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="30" fill="#074d3e" stroke="white" stroke-width="2.2"/>
+  <g fill="white">
+    <path d="M9 23 32 12l23 11v1H9zm2 3h42v2H11zm0 20h42v2H11zm-2 3h46v2H9z"/>
+    <path id="column" d="M13 29h7v1.5h-1L19.6 43h.4v2h-7v-2h.4l.6-12.5h-1Z"/>
+    <use href="#column" x="10.3"/><use href="#column" x="20.7"/><use href="#column" x="31"/>
+  </g>
+</svg>

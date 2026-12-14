@@ -1,63 +1,33 @@
 {% extends "base.html" %}
+{% block title %}Результат проверки{% endblock %}
 {% block content %}
-  <h1>Результат</h1>
-
-  {% if error %}
-    <p class="error">{{ error }}</p>
-  {% else %}
-    <p class="summary">
-      конфликтов: <strong>{{ conflicts|length }}</strong> ·
-    </p>
-
-    {% if errors %}
-      <h2>Ошибки парсинга</h2>
-      <ul class="errors">
-        {% for e in errors %}
-          <li>
-            {% if e is mapping %}
-              Строка {{ e.row_number }}: {{ e.message }}
-            {% else %}
-              Строка {{ e.row_number }}: {{ e.message }}
-            {% endif %}
-          </li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-
-    {% if conflicts %}
-      <h2>Пересечения</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Комната</th>
-            <th>Занятие A</th>
-            <th>Время A</th>
-            <th>Занятие B</th>
-            <th>Время B</th>
-            <th>Пересечение</th>
-          </tr>
-        </thead>
+  <div class="row heading">
+    <h1>Результат проверки</h1>
+    <a href="{{ home }}#import">Загрузить другой файл</a>
+  </div>
+  <div>
+    <p>Конфликтов по аудиториям — {{ conflicts|length }}</p>
+    <div class="scroll">
+      <table id="server-report">
+        <thead><tr><th>Аудитория</th><th>Дата</th><th>Пересечение</th><th>Занятия</th></tr></thead>
         <tbody>
-          {% for c in conflicts %}
-            <tr>
-              <td>{{ c.room_id }}</td>
-              <td>{{ c.first.lesson_id }}</td>
-              <td>
-                {{ c.first.lesson_start.strftime('%d.%m %H:%M') }}–{{ c.first.lesson_end.strftime('%H:%M') }}
-              </td>
-              <td>{{ c.second.lesson_id }}</td>
-              <td>
-                {{ c.second.lesson_start.strftime('%d.%m %H:%M') }}–{{ c.second.lesson_end.strftime('%H:%M') }}
-              </td>
-              <td>{{ c.overlap_time }}</td>
-            </tr>
-          {% endfor %}
+        {% for c in conflicts %}
+          {% set start = [c.first.lesson_start, c.second.lesson_start]|max %}
+          {% set end = [c.first.lesson_end, c.second.lesson_end]|min %}
+          <tr data-room="{{ c.room_id }}"
+              data-date="{{ start.date().isoformat() }}"
+              data-first="{{ c.first.lesson_id }}"
+              data-second="{{ c.second.lesson_id }}"
+              data-start="{{ start.time().isoformat() }}"
+              data-end="{{ end.time().isoformat() }}">
+            <td>{{ c.room_id }}</td>
+            <td>{{ start.strftime('%d.%m.%Y') }}</td>
+            <td>{{ start.strftime('%H:%M') }}–{{ end.strftime('%H:%M') }}</td>
+            <td>№ {{ c.first.lesson_id }}, № {{ c.second.lesson_id }}</td>
+          </tr>
+        {% endfor %}
         </tbody>
       </table>
-    {% else %}
-      <p class="ok">Пересечений не найдено.</p>
-    {% endif %}
-  {% endif %}
-
-  <p><a href="{{ url_for('index') }}">← Загрузить другой файл</a></p>
+    </div>
+  </div>
 {% endblock %}
