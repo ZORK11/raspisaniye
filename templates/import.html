@@ -1,0 +1,17 @@
+<section id="import" data-title="Импорт CSV" hidden>
+  <div class="row heading">
+    <h1>Импорт CSV</h1>
+    <a href="{{ url_for('sample') }}" download="lessons.csv">Скачать пример CSV</a>
+  </div>
+  <form id="upload" method="post" action="{{ url_for('check') }}" enctype="multipart/form-data">
+    <h2 class="band">Файл с занятиями</h2>
+    <div class="form-part">
+      <div class="row">
+        <input type="file" id="file" name="file" accept=".csv,text/csv" required aria-label="CSV-файл с занятиями">
+        <button class="primary" id="send" disabled>Загрузить и проверить</button>
+      </div>
+      <p class="info">Сервер проверит пересечения по аудиториям. После обновления страницы откроется исходное расписание.</p>
+      <p id="upload-result" role="status" hidden></p>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,43 @@
+<section id="profile" data-title="Профиль" hidden>
+  <div class="row heading">
+    <h1>Профиль</h1>
+    {% if not current_user %}<a href="#login">Открыть форму входа</a>{% endif %}
+  </div>
+  {% if current_user %}
+    <h2 class="band">{{ current_user.fio }}</h2>
+    <p class="form-part">{{ {'staff':'Учебный отдел', 'admin':'Администратор', 'teacher':'Преподаватель', 'student':'Студент'}.get(role, '') }}</p>
+  {% else %}
+    <h2 class="band">Гость</h2>
+    <p class="form-part">Авторизация ещё не подключена. Сейчас всем доступно общее расписание.</p>
+  {% endif %}
+  <h2 class="band">Текущее расписание</h2>
+  <div class="form-part">
+    <strong id="source-name"></strong>
+    <p>Сервер проверяет пересечения по аудиториям. Проверки преподавателей, групп и вместимости пока недоступны.</p>
+    <a href="#schedule">К расписанию</a>
+  </div>
+</section>
+{% if not current_user %}
+<section id="login" data-title="Вход" hidden>
+  <form id="login-form" method="post" {% if login_url %}action="{{ login_url }}"{% endif %}>
+    <h1>Вход в систему</h1>
+    <p>Система контроля конфликтов учебного расписания</p>
+    {% if not login_url %}
+    <p class="info">Вход пока недоступен. Не вводите настоящий пароль.</p>
+    {% endif %}
+    <label>Электронная почта
+      <input type="email" name="username" autocomplete="username" required>
+    </label>
+    <label for="password">Пароль</label>
+    <div class="actions">
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <button type="button" id="show-password" aria-pressed="false">Показать</button>
+    </div>
+    <p class="error" id="login-error" role="alert">{{ login_error|default('') }}</p>
+    <div class="row">
+      <button class="primary" type="submit">Войти</button>
+      <a href="#schedule">Вернуться к расписанию</a>
+    </div>
+  </form>
+</section>
+{% endif %}

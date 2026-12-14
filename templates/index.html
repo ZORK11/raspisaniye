@@ -1,17 +1,105 @@
 {% extends "base.html" %}
+{% block scripts %}
+  <script type="module" src="{{ url_for('static', path='app.js') }}"></script>
+{% endblock %}
+
+{% macro filters(prefix, report=false) %}
+<form class="filters" id="{{ prefix }}-filters" aria-label="Фильтры">
+  {% if report %}
+  <select name="type" aria-label="Тип конфликта">
+    <option value="">Все типы</option>
+    <option value="room">Аудитория</option>
+    <option disabled>Преподаватель — недоступно</option>
+    <option disabled>Группа — недоступно</option>
+    <option disabled>Вместимость — недоступно</option>
+  </select>
+  {% endif %}
+  {% for key, title, placeholder in [
+    ('group_id','Группа','Все группы'),
+    ('teacher_id','Преподаватель','Все преподаватели'),
+    ('room_id','Аудитория','Все аудитории'),
+    ('date','Дата','Все даты')] %}
+  <select name="{{ key }}" aria-label="{{ title }}"><option value="">{{ placeholder }}</option></select>
+  {% endfor %}
+  <button class="link" type="reset">Сбросить</button>
+</form>
+{% endmacro %}
+
+{% macro pager(prefix) %}
+<footer class="row">
+  {% if prefix == 'schedule' %}
+  <strong id="summary-count" aria-live="polite">Загрузка расписания…</strong>
+  {% else %}
+  <strong id="report-count" aria-live="polite"></strong>
+  {% endif %}
+  <nav id="{{ prefix }}-pages" aria-label="Страницы таблицы"></nav>
+  {% if prefix == 'schedule' %}<a id="open-report" href="#conflicts">Открыть отчёт</a>{% endif %}
+</footer>
+{% endmacro %}
+
 {% block content %}
-  <h1>Проверка пересечений занятий</h1>
+<div id="workspace" data-check="{{ url_for('check') }}"
+     data-catalogs="/api/catalogs/"
+     data-schedule="{{ schedule_url if current_user else url_for('sample') }}">
+  <noscript>Для просмотра расписания включите JavaScript в браузере.</noscript>
+  <p class="error" id="error" role="alert" hidden></p>
 
-  <form action="{{ url_for('check') }}" method="post" enctype="multipart/form-data">
-    <label>
-      CSV-файл с занятиями
-      <input type="file" name="file" accept=".csv" required>
-    </label>
-    <button type="submit">Проверить</button>
-  </form>
+  <section id="schedule" data-title="Расписание">
+    <div class="row heading">
+      <div class="title">
+        <h1 id="schedule-title">{{ 'Моё расписание' if role == 'teacher' else 'Расписание занятий' }}</h1>
+        <span id="period"></span>
+      </div>
+      {% if can_check %}<button class="primary" data-check-button disabled>Проверить конфликты</button>{% endif %}
+    </div>
+    {{ filters('schedule') }}
+    <div class="toolbar">
+      <input id="subject" type="search" form="schedule-filters" placeholder="Поиск по предмету" aria-label="Поиск по предмету">
+      <label><input type="checkbox" id="only" form="schedule-filters">Только конфликтные занятия</label>
+      <button class="link" id="warnings" hidden></button>
+    </div>
+    <div class="scroll">
+      <table aria-label="Список занятий">
+        <thead>
+          <tr><th>Дата</th><th>Время</th><th>Группа</th><th>Предмет</th><th>Преподаватель</th><th>Аудитория</th><th>Статус</th></tr>
+        </thead>
+        <tbody id="lessons"></tbody>
+      </table>
+    </div>
+    {{ pager('schedule') }}
+  </section>
 
-  <p class="hint">
-    Нет файла? <a href="{{ url_for('sample') }}">Скачать пример</a> ·
-    <a href="/docs#/default/api_check_post_api_check_post">Swagger</a>.
-  </p>
+  <section id="conflicts" data-title="Конфликты" hidden>
+    <div class="row heading">
+      <h1>Конфликты</h1>
+      <div class="actions">
+        {% if can_check %}<button data-check-button disabled>Проверить конфликты</button>{% endif %}
+        {% if can_export %}<button class="primary" id="export" disabled>Экспорт CSV</button>{% endif %}
+      </div>
+    </div>
+    <p class="info" id="report-time"></p>
+    <div class="stats" id="stats" hidden>
+      <span>Конфликтов по аудиториям — <strong id="stat-total">—</strong></span>
+      <span>Занятий с конфликтами — <strong id="stat-involved">—</strong></span>
+      <span>Без пересечений — <strong id="stat-clear">—</strong></span>
+    </div>
+    {{ filters('report', true) }}
+    <div class="scroll">
+      <table aria-label="Найденные конфликты">
+        <thead><tr><th>Тип</th><th>Дата</th><th>Пересечение</th><th>Участники</th><th>Занятия</th><th>Действие</th></tr></thead>
+        <tbody id="report"></tbody>
+      </table>
+    </div>
+    {{ pager('report') }}
+  </section>
+  {% if can_import %}{% include 'import.html' %}{% endif %}
+  {% include 'profile.html' %}
+</div>
+<dialog id="details" aria-labelledby="dialog-title">
+  <div class="row">
+    <h2 id="dialog-title"></h2>
+    <form method="dialog"><button class="close link">Закрыть</button></form>
+  </div>
+  <div id="dialog-body"></div>
+</dialog>
 {% endblock %}
